@@ -2,7 +2,7 @@
 
 Usage (Ollama must be running and the model installed):
     python scripts/run_scenarios.py
-    python scripts/run_scenarios.py --model qwen3.5:4b
+    python scripts/run_scenarios.py --model qwen2.5:3b
 
 The script starts the chatbot app in the background (with a temporary data
 folder, so your own chats are not touched), talks to it over HTTP exactly

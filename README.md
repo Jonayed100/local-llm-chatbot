@@ -35,8 +35,8 @@ Built for the Enyx Digital AI Engineering / Software Engineering Intern technica
 | OS | macOS, Linux or Windows |
 | RAM | 8 GB recommended (the default model needs about 3 GB) |
 | Python | 3.9 or newer (3.10+ recommended) |
-| Ollama | latest version from <https://ollama.com/download> |
-| Disk | 2 GB for `llama3.2:3b` (+ about 3.4 GB for the optional `qwen3.5:4b`) |
+| Ollama | 0.5 or newer from <https://ollama.com/download> (Qwen 3.5 needs a recent version) |
+| Disk | 2 GB for `llama3.2:3b` (+ 1.9 GB for the optional `qwen2.5:3b`) |
 
 No GPU or paid service is needed. On Apple Silicon Macs, Ollama uses the built-in GPU automatically.
 
@@ -47,7 +47,7 @@ No GPU or paid service is needed. On Apple Silicon Macs, Ollama uses the built-i
 
 # 2. Download the model(s) - internet is needed only for this step
 ollama pull llama3.2:3b
-ollama pull qwen3.5:4b          # optional second model
+ollama pull qwen2.5:3b          # optional second model
 
 # 3. Get the code and install the Python packages
 git clone <this-repository-url> local-llm-chatbot
@@ -71,7 +71,7 @@ To confirm offline operation, turn off Wi-Fi after the models are downloaded: th
 
 ### Configuration (optional)
 
-Settings can be changed with environment variables, e.g. `DEFAULT_MODEL=qwen3.5:4b python -m app`.
+Settings can be changed with environment variables, e.g. `DEFAULT_MODEL=qwen2.5:3b python -m app`.
 
 | Variable | Default | Meaning |
 |---|---|---|

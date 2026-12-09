@@ -74,7 +74,7 @@ def hardware_info() -> dict:
         "cpu": platform.processor() or platform.machine(),
         "cpu_cores_physical": psutil.cpu_count(logical=False),
         "cpu_cores_logical": psutil.cpu_count(logical=True),
-        "ram_gb": round(psutil.virtual_memory().total / 1e9, 1),
+        "ram_gb": round(psutil.virtual_memory().total / 2**30, 1),   # GiB, as Apple advertises it
         "python": platform.python_version(),
     }
     if platform.system() == "Darwin":

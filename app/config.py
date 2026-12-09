@@ -3,7 +3,7 @@
 Every value can be overridden with an environment variable, so the app can be
 pointed at a different Ollama server or model without changing code, e.g.
 
-    OLLAMA_URL=http://127.0.0.1:11434 DEFAULT_MODEL=qwen3.5:4b python -m app
+    OLLAMA_URL=http://127.0.0.1:11434 DEFAULT_MODEL=qwen2.5:3b python -m app
 """
 from __future__ import annotations
 

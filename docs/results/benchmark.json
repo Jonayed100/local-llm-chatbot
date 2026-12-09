@@ -1,0 +1,235 @@
+{
+  "generated_at": "2026-12-09 10:11",
+  "ollama_version": "0.5.12",
+  "hardware": {
+    "os": "macOS 26.0.1",
+    "machine": "arm64",
+    "cpu": "Apple M1",
+    "cpu_cores_physical": 8,
+    "cpu_cores_logical": 8,
+    "ram_gb": 8.6,
+    "python": "3.11.11",
+    "mac_model": "MacBookPro17,1"
+  },
+  "runs": 2,
+  "models": [
+    {
+      "model": "llama3.2:3b",
+      "parameter_size": "3.2B",
+      "quantization": "Q4_K_M",
+      "download_size_gb": 2.02,
+      "memory_loaded_gb": 5.42,
+      "memory_on_gpu_gb": 5.42,
+      "cold_load_time_s": 1.609,
+      "cold_response_time_s": 3.416,
+      "warm_time_to_first_token_s": 0.12,
+      "generation_tokens_per_second": 24.2,
+      "prompt_tokens_per_second": 713.16,
+      "by_prompt": {
+        "short": {
+          "avg_response_time_s": 0.42,
+          "avg_output_tokens": 9,
+          "avg_tokens_per_second": 26.13
+        },
+        "medium": {
+          "avg_response_time_s": 5.04,
+          "avg_output_tokens": 115,
+          "avg_tokens_per_second": 23.45
+        },
+        "long": {
+          "avg_response_time_s": 14.67,
+          "avg_output_tokens": 334,
+          "avg_tokens_per_second": 23.02
+        }
+      },
+      "samples": {
+        "short": "The capital of Bangladesh is Dhaka.",
+        "medium": "A REST (Representational State of Resource) API, or Application Programming Interface, is a way for different software systems to communicate with each other over the internet. It's like a set of rules that says how data can be sent and received between systems. Imagine you're at a restaurant and you want to order food. You would give your order to the waiter, who would take it to the kitchen staff. They would then prepare your meal according to your request. A REST API works in a similar way, allowing different systems to \"order\" data from each other.",
+        "long": "Large language models (LLMs) generate text through a process called sequential decoding, where they predict one token at a time to create coherent and contextually relevant output. Here's an overview of the step-by-step process:\n\n1. **Input Tokenization**: The input text is broken down into individual tokens, such as words or subwords.\n2. **Contextualized Embeddings**: Each token is embedded into a high-dimensional vector space using contextualized embeddings, which capture the semantic meaning of each word in the context of the surrounding tokens.\n3. **Self-Attention Mechanism**: The model applies self-attention mechanisms to weigh the importance of each token's embedding based on its relevance to the current position and previous positions.\n4. **Encoder-Decoder Architecture**: The LLM uses an encoder-decoder architecture, where the encoder processes the input tokens and generates a sequence of contextualized embeddings, while the decoder predicts the next token in the output sequence.\n5. **Token Prediction**: At each time step, the model predicts the next token by taking the dot product of the context vector (a weighted sum of all previous tokens' embeddings) with a set of possible token weights.\n6. **Softmax Activation**: The predicted token weights are passed through a softmax activation function to obtain a probability distribution over all possible tokens.\n7. **Sampling or Log-Probability**: The model either samples from this distribution to generate the next token or computes the log-probability of each token to determine the most likely one.\n\nThrough this iterative process, LLMs can generate coherent and contextually relevant text by predicting one token at a time based on the previous tokens' embeddings."
+      },
+      "raw_runs": {
+        "short": [
+          {
+            "response_time_s": 0.414,
+            "time_to_first_token_s": 0.071,
+            "output_tokens": 9,
+            "prompt_tokens": 37,
+            "tokens_per_second": 26.32,
+            "prompt_tokens_per_second": 925.0,
+            "load_time_s": 0.028,
+            "total_duration_s": 0.413,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 0.433,
+            "time_to_first_token_s": 0.086,
+            "output_tokens": 9,
+            "prompt_tokens": 37,
+            "tokens_per_second": 25.94,
+            "prompt_tokens_per_second": 948.72,
+            "load_time_s": 0.04,
+            "total_duration_s": 0.43,
+            "done_reason": "stop"
+          }
+        ],
+        "medium": [
+          {
+            "response_time_s": 5.058,
+            "time_to_first_token_s": 0.164,
+            "output_tokens": 115,
+            "prompt_tokens": 41,
+            "tokens_per_second": 23.49,
+            "prompt_tokens_per_second": 320.31,
+            "load_time_s": 0.03,
+            "total_duration_s": 5.055,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 5.021,
+            "time_to_first_token_s": 0.102,
+            "output_tokens": 115,
+            "prompt_tokens": 41,
+            "tokens_per_second": 23.4,
+            "prompt_tokens_per_second": 820.0,
+            "load_time_s": 0.039,
+            "total_duration_s": 5.012,
+            "done_reason": "stop"
+          }
+        ],
+        "long": [
+          {
+            "response_time_s": 14.737,
+            "time_to_first_token_s": 0.201,
+            "output_tokens": 334,
+            "prompt_tokens": 43,
+            "tokens_per_second": 22.99,
+            "prompt_tokens_per_second": 309.35,
+            "load_time_s": 0.044,
+            "total_duration_s": 14.722,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 14.599,
+            "time_to_first_token_s": 0.108,
+            "output_tokens": 334,
+            "prompt_tokens": 43,
+            "tokens_per_second": 23.06,
+            "prompt_tokens_per_second": 955.56,
+            "load_time_s": 0.046,
+            "total_duration_s": 14.58,
+            "done_reason": "stop"
+          }
+        ]
+      }
+    },
+    {
+      "model": "qwen2.5:3b",
+      "parameter_size": "3.1B",
+      "quantization": "Q4_K_M",
+      "download_size_gb": 1.93,
+      "memory_loaded_gb": 3.71,
+      "memory_on_gpu_gb": 3.71,
+      "cold_load_time_s": 2.086,
+      "cold_response_time_s": 3.036,
+      "warm_time_to_first_token_s": 0.12,
+      "generation_tokens_per_second": 24.28,
+      "prompt_tokens_per_second": 870.35,
+      "by_prompt": {
+        "short": {
+          "avg_response_time_s": 0.42,
+          "avg_output_tokens": 9,
+          "avg_tokens_per_second": 26.43
+        },
+        "medium": {
+          "avg_response_time_s": 4.87,
+          "avg_output_tokens": 111,
+          "avg_tokens_per_second": 23.43
+        },
+        "long": {
+          "avg_response_time_s": 19.76,
+          "avg_output_tokens": 451,
+          "avg_tokens_per_second": 22.98
+        }
+      },
+      "samples": {
+        "short": "The capital of Bangladesh is Dhaka.",
+        "medium": "A REST (Representational State Transfer) API is like a set of instructions for how two different computer programs can communicate with each other over the internet. It uses standard HTTP methods (like GET, POST, PUT, DELETE) to send and receive data between a client (like your web browser or app) and a server. Think of it as sending messages using postcards where you write what you want to do on one side and the server writes back with its response on another. It's simple, flexible, and widely used for building web applications.",
+        "long": "Large Language Models (LLMs) like Qwen operate on the principle of processing input text and generating output text through a series of tokenization, encoding, decoding, and fine-tuning processes. Here\u2019s an overview of how LLMs generate text, token by token:\n\n1. **Tokenization**: The first step in this process is to break down the input text into smaller units called tokens. Tokens can be words, subwords (like \"un-\" or \"-ing\" in English), numbers, punctuation marks, and even special characters. This segmentation helps LLMs understand the context and structure of the text more effectively.\n\n2. **Encoding**: Once the text is tokenized, each token is then encoded into numerical representations called embeddings. These embeddings capture the semantic meaning and syntactic properties of the tokens. The encoding process can be thought of as converting words or phrases into a vector space where similar meanings are represented by vectors that are close to each other.\n\n3. **Generation**: To generate text, LLMs use a technique known as autoregressive decoding. This involves predicting the next token in the sequence based on the tokens already generated and their embeddings. The model uses its learned patterns from vast amounts of data to predict which word or phrase is most likely to follow the current sequence of tokens.\n\n4. **Decoding**: As the LLM generates text, it continues this process iteratively, predicting one token at a time until it reaches a predefined end-of-text marker (like a period or space). The final output is a coherent piece of text that reflects the input prompt and incorporates learned patterns from its training data.\n\n5. **Fine-tuning**: While LLMs like Qwen are pre-trained on large datasets, they can be fine-tuned for specific tasks such as summarization, translation, or question-answering by adjusting their weights to better fit new data. This process involves retraining the model with additional supervised learning examples tailored to the task at hand.\n\nThroughout this process, LLMs leverage advanced machine learning techniques like transformers and attention mechanisms to understand context more deeply, enabling them to generate text that is not only coherent but also often creative and insightful, reflecting their extensive training on a wide range of texts."
+      },
+      "raw_runs": {
+        "short": [
+          {
+            "response_time_s": 0.422,
+            "time_to_first_token_s": 0.085,
+            "output_tokens": 9,
+            "prompt_tokens": 41,
+            "tokens_per_second": 26.63,
+            "prompt_tokens_per_second": 1078.95,
+            "load_time_s": 0.041,
+            "total_duration_s": 0.42,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 0.425,
+            "time_to_first_token_s": 0.083,
+            "output_tokens": 9,
+            "prompt_tokens": 41,
+            "tokens_per_second": 26.24,
+            "prompt_tokens_per_second": 1051.28,
+            "load_time_s": 0.038,
+            "total_duration_s": 0.422,
+            "done_reason": "stop"
+          }
+        ],
+        "medium": [
+          {
+            "response_time_s": 4.919,
+            "time_to_first_token_s": 0.184,
+            "output_tokens": 111,
+            "prompt_tokens": 47,
+            "tokens_per_second": 23.42,
+            "prompt_tokens_per_second": 350.75,
+            "load_time_s": 0.041,
+            "total_duration_s": 4.917,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 4.814,
+            "time_to_first_token_s": 0.08,
+            "output_tokens": 111,
+            "prompt_tokens": 47,
+            "tokens_per_second": 23.44,
+            "prompt_tokens_per_second": 1119.05,
+            "load_time_s": 0.031,
+            "total_duration_s": 4.812,
+            "done_reason": "stop"
+          }
+        ],
+        "long": [
+          {
+            "response_time_s": 19.807,
+            "time_to_first_token_s": 0.185,
+            "output_tokens": 451,
+            "prompt_tokens": 49,
+            "tokens_per_second": 22.98,
+            "prompt_tokens_per_second": 365.67,
+            "load_time_s": 0.038,
+            "total_duration_s": 19.804,
+            "done_reason": "stop"
+          },
+          {
+            "response_time_s": 19.708,
+            "time_to_first_token_s": 0.086,
+            "output_tokens": 451,
+            "prompt_tokens": 49,
+            "tokens_per_second": 22.98,
+            "prompt_tokens_per_second": 1256.41,
+            "load_time_s": 0.039,
+            "total_duration_s": 19.704,
+            "done_reason": "stop"
+          }
+        ]
+      }
+    }
+  ]
+}

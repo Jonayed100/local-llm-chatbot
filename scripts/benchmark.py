@@ -2,7 +2,7 @@
 
 Usage (Ollama must be running):
     python scripts/benchmark.py
-    python scripts/benchmark.py --models llama3.2:3b qwen3.5:4b --runs 3
+    python scripts/benchmark.py --models llama3.2:3b qwen2.5:3b --runs 3
 
 For every model it measures:
   * cold start  - time to load the model into memory and answer once
@@ -182,7 +182,7 @@ def write_markdown(report: dict, path: Path) -> None:
 def main() -> None:
     settings = Settings.from_env()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--models", nargs="+", default=["llama3.2:3b", "qwen3.5:4b"])
+    parser.add_argument("--models", nargs="+", default=["llama3.2:3b", "qwen2.5:3b"])
     parser.add_argument("--runs", type=int, default=2, help="warm runs per prompt (default 2)")
     parser.add_argument("--ollama-url", default=settings.ollama_url)
     args = parser.parse_args()

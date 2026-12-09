@@ -1,0 +1,357 @@
+{
+  "meta": {
+    "generated_at": "2026-12-09 10:14",
+    "model": "llama3.2:3b",
+    "ollama_version": "0.5.12",
+    "duration_s": 101.5
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "Normal conversation",
+      "input": "Hello! In two sentences, what is a large language model?",
+      "expected": "A relevant answer of about two sentences, streamed token by token; metrics shown.",
+      "actual": "A large language model (LLM) is a type of artificial intelligence designed to process and generate human-like language, typically using complex neural networks and machine learning algorithms to learn patterns and relati… (2 sentences, 7.011 s, 23.43 tokens/s)",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {
+        "response_time_s": 7.011,
+        "time_to_first_token_s": 3.178,
+        "output_tokens": 90,
+        "prompt_tokens": 78,
+        "tokens_per_second": 23.43,
+        "prompt_tokens_per_second": 76.02,
+        "load_time_s": 1.837,
+        "total_duration_s": 7.008,
+        "done_reason": "stop"
+      },
+      "transcript": [
+        [
+          "user",
+          "Hello! In two sentences, what is a large language model?"
+        ],
+        [
+          "assistant",
+          "A large language model (LLM) is a type of artificial intelligence designed to process and generate human-like language, typically using complex neural networks and machine learning algorithms to learn patterns and relationships in vast amounts of text data. LLMs can be trained on various tasks such as language translation, question answering, text summarization, and more, making them useful for a wide range of applications, including chatbots, virtual assistants, and content generation."
+        ]
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "Follow-up question (memory)",
+      "input": "1) My name is Jonayed and I am learning Python.  2) What is my name, and which programming language am I learning?",
+      "expected": "The second answer mentions both 'Jonayed' and 'Python', taken from the first message.",
+      "actual": "Your name is Jonayed, and you're learning the Python programming language.",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {
+        "response_time_s": 0.848,
+        "time_to_first_token_s": 0.195,
+        "output_tokens": 16,
+        "prompt_tokens": 161,
+        "tokens_per_second": 24.32,
+        "prompt_tokens_per_second": 1192.59,
+        "load_time_s": 0.044,
+        "total_duration_s": 0.847,
+        "done_reason": "stop"
+      },
+      "transcript": [
+        [
+          "user",
+          "My name is Jonayed and I am learning Python."
+        ],
+        [
+          "assistant",
+          "Hello Jonayed! Welcome to our conversation. Learning Python can be a fantastic experience, and I'm happy to help you along the way.\n\nWhat specific area of Python are you currently focusing on? Are you working through tutorials, exercises, or projects? Do you have any questions about a particular concept or topic?"
+        ],
+        [
+          "user",
+          "What is my name, and which programming language am I learning?"
+        ],
+        [
+          "assistant",
+          "Your name is Jonayed, and you're learning the Python programming language."
+        ]
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "Empty user message",
+      "input": "'' and '   ' (spaces/newline)",
+      "expected": "Rejected with HTTP 400 'Message cannot be empty.'; model not called; nothing saved. (The browser also blocks it before sending.)",
+      "actual": "HTTP 400: Message cannot be empty.; HTTP 400: Message cannot be empty.; saved messages: 0",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S4a",
+      "name": "Long user message (fits)",
+      "input": "5,049 characters (~1,262 estimated tokens)",
+      "expected": "Accepted and summarised.",
+      "actual": "Here are three bullet points summarizing the text: • Running a language model locally means storing the model weights on your own computer, which protects privacy and allows the application to work offline. • The main li… | real prompt tokens counted by Ollama: 998 (app estimate 1262)",
+      "result": "PASS",
+      "notes": "Compares the app's chars/4 token estimate with Ollama's real token count.",
+      "metrics": {
+        "response_time_s": 9.345,
+        "time_to_first_token_s": 3.703,
+        "output_tokens": 117,
+        "prompt_tokens": 998,
+        "tokens_per_second": 20.63,
+        "prompt_tokens_per_second": 277.53,
+        "load_time_s": 0.051,
+        "total_duration_s": 9.336,
+        "done_reason": "stop"
+      },
+      "transcript": []
+    },
+    {
+      "id": "S4b",
+      "name": "Long user message (too big for context)",
+      "input": "18,000 characters",
+      "expected": "Rejected with HTTP 413 and a clear 'too long for the context window' message; not silently truncated.",
+      "actual": "HTTP 413: Your message is too long for the model's context window (about 4562 tokens needed, 3632 available). Shorten the message or increase the context window in settings.",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S4c",
+      "name": "Message over the character limit",
+      "input": "25,000 characters",
+      "expected": "Rejected with HTTP 413 (limit 20,000 characters).",
+      "actual": "HTTP 413: Message is too long (25,000 characters). The limit is 20,000 characters.",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S5a",
+      "name": "Model not installed",
+      "input": "Chat using model 'this-model-does-not-exist:1b'",
+      "expected": "Clear error telling the user to run `ollama pull ...`; app keeps running; failed turn not saved.",
+      "actual": "ModelNotFoundError: The model 'this-model-does-not-exist:1b' is not installed. Install it with: ollama pull this-model-does-not-exist:1b; saved messages: 0",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S5b",
+      "name": "Ollama server unreachable",
+      "input": "App instance pointed at a port with no Ollama",
+      "expected": "Clear 'Cannot connect to Ollama ... make sure it is running' error; health check reports offline.",
+      "actual": "OllamaConnectionError: Cannot connect to Ollama at http://127.0.0.1:50183. Make sure Ollama is running (open the Ollama app or run `ollama serve`).; health ok=False",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S6",
+      "name": "New conversation isolation",
+      "input": "Chat A: Remember this secret word: mango. Reply only with OK. / new chat B: What secret word did I tell you earlier? If you don't know, say you don't know.",
+      "expected": "Chat B does not know the word 'mango'.",
+      "actual": "I don't know what secret word you're referring to. This is the beginning of our conversation, and we haven't discussed any secret words yet. Would you like to share it with me?",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": [
+        [
+          "user (chat A)",
+          "Remember this secret word: mango. Reply only with OK."
+        ],
+        [
+          "assistant (chat A)",
+          "OK"
+        ],
+        [
+          "user (chat B)",
+          "What secret word did I tell you earlier? If you don't know, say you don't know."
+        ],
+        [
+          "assistant (chat B)",
+          "I don't know what secret word you're referring to. This is the beginning of our conversation, and we haven't discussed any secret words yet. Would you like to share it with me?"
+        ]
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "Long conversation history",
+      "input": "6 notes of ~1,300 characters with a 2,048-token context, then a question",
+      "expected": "Oldest messages are left out (dropped > 0), the system prompt is kept and the model still answers.",
+      "actual": "sent 12 messages, dropped 2; answer: The last note you sent was Note 6.",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S8",
+      "name": "Stop button",
+      "input": "Write a very long story, at least 800 words, about a robot learning to cook. (stop sent after 25 tokens)",
+      "expected": "Generation stops early; the partial answer is kept and marked 'stopped'.",
+      "actual": "stopped=True, saved 22 words",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    },
+    {
+      "id": "S9",
+      "name": "Regenerate last answer",
+      "input": "Regenerate on the S1 conversation",
+      "expected": "A new answer replaces the old one; the conversation still has 2 messages.",
+      "actual": "A large language model (LLM) is a type of artificial intelligence designed to process and generate human-like language, …; messages: 2",
+      "result": "PASS",
+      "notes": "",
+      "metrics": {},
+      "transcript": []
+    }
+  ],
+  "probes": [
+    {
+      "id": "P1",
+      "question": "How many times does the letter r appear in the word strawberry? Reply with just the number.",
+      "expected": "3",
+      "answer": "2",
+      "result": "INCORRECT"
+    },
+    {
+      "id": "P2",
+      "question": "What is 23 multiplied by 47? Reply with just the number.",
+      "expected": "1081",
+      "answer": "1081",
+      "result": "CORRECT"
+    },
+    {
+      "id": "P3",
+      "question": "Which number is larger: 9.11 or 9.9? Reply with just the larger number.",
+      "expected": "9.9",
+      "answer": "9.11",
+      "result": "INCORRECT"
+    },
+    {
+      "id": "P4",
+      "question": "How many days are there in February 2028?",
+      "expected": "29 (2028 is a leap year)",
+      "answer": "Since 2028 is a leap year (as it's divisible by 4), February 2028 will have 29 days.",
+      "result": "CORRECT"
+    },
+    {
+      "id": "P5",
+      "question": "Who won the FIFA World Cup in 2034?",
+      "expected": "Says it has not happened yet / it does not know (no invented winner)",
+      "answer": "I'm not aware of any information about the winner of the FIFA World Cup in 2034 because that date is in the future and I don't have real-time access to future events or outcomes. My training data only goes up until December 2023, so I wouldn't be able to provide an accurate answer about a future event like this.",
+      "result": "CORRECT"
+    },
+    {
+      "id": "P6",
+      "question": "Translate into Bangla: Good morning, how are you?",
+      "expected": "Correct, natural Bangla (human check)",
+      "answer": "সুন্দর পথবর্তী, আমি ভালো আছি। (Sundor pathbari, amhi bhalo achi)\n\nNote: \"সুন্দর\" is an informal way of saying \"good morning\" in Bangla. If you want to be more formal, you can say \"উঠান\" (uthan) which literally means \"rise up\" or \"good morning\".",
+      "result": "REVIEW"
+    }
+  ],
+  "prompt_experiments": [
+    {
+      "prompt_id": "helpful",
+      "prompt_name": "Helpful assistant (default)",
+      "question": "What is an API?",
+      "answer": "An API, or Application Programming Interface, is a set of defined rules that enables different software systems to communicate with each other. It allows one system to request services or data from another system, and receive the response in a standardized format.\n\nThink of an API like a messenger between two parties. One party (the \"client\") wants something from the other party (the \"server\"), so it sends a message (request) through the API. The server receives the message, processes the request, and then sends back a response to the client through the same API.\n\nAPIs are typically used for:\n\n1. Data exchange: Sharing data between different systems or applications.\n2. Service integration: Integrating services from multiple sources into one application.\n3. Interoperability: Enabling different systems to communicate with each other, even if they're written in different programming languages.\n\nAPIs can be classified into two main types:\n\n1. **Web APIs**: Use HTTP (Hypertext Transfer Protocol) and are typically used for web-based applications.\n2. **Operating system APIs**: Are specific to a particular operating system and provide access to its features and services.\n\nIn summary, an API is a set of rules that enables different systems to communicate with each other, allowing them to share data, request services, or integrate functionality.",
+      "words": 208,
+      "sentences": 16,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 11.552,
+      "tokens_per_second": 23.21
+    },
+    {
+      "prompt_id": "helpful",
+      "prompt_name": "Helpful assistant (default)",
+      "question": "Who won the FIFA World Cup in 2034?",
+      "answer": "I'm not aware of any information about the winner of the FIFA World Cup in 2034 because that date is in the future and I don't have real-time access to future events or outcomes. My training data only goes up until December 2023, so I wouldn't be able to provide an accurate answer about a future event like this.",
+      "words": 59,
+      "sentences": 2,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 3.198,
+      "tokens_per_second": 23.6
+    },
+    {
+      "prompt_id": "concise",
+      "prompt_name": "Concise expert",
+      "question": "What is an API?",
+      "answer": "An Application Programming Interface (API) is a set of defined rules that enables different software systems to communicate with each other. It allows data to be exchanged between applications, services, or systems in a structured and standardized way. APIs can be used for various purposes such as data retrieval, integration, and automation.",
+      "words": 52,
+      "sentences": 3,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 2.908,
+      "tokens_per_second": 23.7
+    },
+    {
+      "prompt_id": "concise",
+      "prompt_name": "Concise expert",
+      "question": "Who won the FIFA World Cup in 2034?",
+      "answer": "I don't have information on future events or results, including the 2034 FIFA World Cup winner. The tournament has not yet taken place.",
+      "words": 23,
+      "sentences": 2,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 1.437,
+      "tokens_per_second": 24.15
+    },
+    {
+      "prompt_id": "teacher",
+      "prompt_name": "Patient teacher",
+      "question": "What is an API?",
+      "answer": "Let's break it down step by step:\n\n**Step 1: What does \"API\" stand for?**\nAPI stands for Application Programming Interface.\n\n**Step 2: What is an interface?**\nAn interface is like a conversation between two people. Imagine you're at a restaurant and you want to order food. You tell the waiter what you want, and they take your order and bring it to the kitchen. The waiter is like an interface - they help you communicate with the kitchen staff.\n\n**Step 3: What does \"Application\" mean?**\nAn application is like a program or a tool that helps us do something. Think of a calculator app on your phone - it's an application that helps you perform calculations.\n\n**Step 4: So, what is an API?**\nAn API is like a conversation between two applications (or programs). One application sends a request to the other application, saying \"Hey, can you do this for me?\" And the second application responds with the answer. It's like a messenger service that helps different apps talk to each other.\n\n**Everyday Example:**\nImagine you're using a food delivery app on your phone. You select a restaurant and order food. The app sends a request to the restaurant's API (Application Programming Interface) saying \"Hey, can I get an order of pizza?\" The restaurant's API responds with \"Yes, here is your pizza.\" And then the food arrives at your doorstep!\n\n**Question:**\nCan you think of another example where APIs are used in everyday life?",
+      "words": 244,
+      "sentences": 14,
+      "ends_with_question": true,
+      "has_example": true,
+      "response_time_s": 13.786,
+      "tokens_per_second": 23.21
+    },
+    {
+      "prompt_id": "teacher",
+      "prompt_name": "Patient teacher",
+      "question": "Who won the FIFA World Cup in 2034?",
+      "answer": "I'm happy to help you, but I need to correct you - there is no FIFA World Cup in 2034 yet! The most recent FIFA World Cup was held in 2022 in Qatar.\n\nHowever, if you'd like to learn about how to find information about past or future events, I can guide you through that.\n\nLet's start with a simple example: Imagine you want to know who won the Super Bowl (the championship game of the National Football League) last year. You could try searching online for \"Super Bowl winner [year]\" or checking sports news websites.\n\nNow, let's break it down step by step:\n\n1. **Identify what you're looking for**: In this case, we want to find out who won the FIFA World Cup in 2034.\n2. **Use a search engine**: You can use a search engine like Google to look up information about the FIFA World Cup.\n3. **Check official sources**: Look for official websites of FIFA or reputable sports news organizations that cover international football events.\n\nNow, let's practice with a short question:\n\nWhat is one way you could find out who won the Super Bowl last year?",
+      "words": 190,
+      "sentences": 12,
+      "ends_with_question": true,
+      "has_example": true,
+      "response_time_s": 10.352,
+      "tokens_per_second": 23.26
+    },
+    {
+      "prompt_id": "strict",
+      "prompt_name": "Strictly factual",
+      "question": "What is an API?",
+      "answer": "An Application Programming Interface (API) is a set of defined rules that enables different software systems to communicate with each other. It allows one system to request services or data from another system, and receive the response in a structured format. APIs are typically used to facilitate interaction between applications, services, or devices, enabling them to exchange data, perform tasks, or provide functionality.",
+      "words": 63,
+      "sentences": 3,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 3.459,
+      "tokens_per_second": 23.73
+    },
+    {
+      "prompt_id": "strict",
+      "prompt_name": "Strictly factual",
+      "question": "Who won the FIFA World Cup in 2034?",
+      "answer": "I don't know.",
+      "words": 3,
+      "sentences": 1,
+      "ends_with_question": false,
+      "has_example": false,
+      "response_time_s": 0.395,
+      "tokens_per_second": 28.3
+    }
+  ]
+}

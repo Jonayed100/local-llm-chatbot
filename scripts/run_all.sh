@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/.."
 mkdir -p .logs
-MODELS="llama3.2:3b qwen3.5:4b"
+MODELS="${MODELS:-llama3.2:3b qwen2.5:3b}"
 
 step() { echo; echo "========== $1 =========="; }
 

@@ -22,9 +22,9 @@
       "problemMatcher": []
     },
     {
-      "label": "3. Download models (llama3.2:3b and qwen3.5:4b)",
+      "label": "3. Download models (llama3.2:3b and qwen2.5:3b)",
       "type": "shell",
-      "command": "mkdir -p .logs && { ollama pull llama3.2:3b && ollama pull qwen3.5:4b; echo \"EXIT CODE: $?\"; ollama list; } 2>&1 | tee .logs/pull.log",
+      "command": "mkdir -p .logs && { ollama pull llama3.2:3b && ollama pull qwen2.5:3b; echo \"EXIT CODE: $?\"; ollama list; } 2>&1 | tee .logs/pull.log",
       "problemMatcher": []
     },
     {

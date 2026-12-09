@@ -47,8 +47,16 @@ def build(bench, scen, pytest_lines) -> dict:
     experiments = scen["prompt_experiments"]
     meta = scen["meta"]
 
-    hardware_short = ", ".join(str(x) for x in [hw.get("mac_model"), hw.get("cpu"),
-                                                 f"{hw.get('ram_gb')} GB RAM", hw.get("os")] if x)
+    # Older result files stored RAM in decimal GB (8.6 for an 8 GB Mac); show it the way Apple sells it (GiB).
+    ram = hw.get("ram_gb")
+    if ram:
+        in_gib = ram * 1e9 / 2**30
+        if abs(in_gib - round(in_gib)) < 0.05:
+            ram = round(in_gib)
+    hw = dict(hw, ram_gb=ram)
+    mac_names = {"MacBookPro17,1": "13-inch MacBook Pro (M1, 2020)"}
+    mac = mac_names.get(hw.get("mac_model"), hw.get("mac_model"))
+    hardware_short = ", ".join(str(x) for x in [mac, hw.get("cpu"), f"{ram} GB RAM", hw.get("os")] if x)
     blocks["hardware_short"] = hardware_short + f", Ollama {bench['ollama_version']}"
 
     # ---- performance tables
@@ -82,16 +90,27 @@ def build(bench, scen, pytest_lines) -> dict:
     blocks["performance_summary"] = perf_md
     blocks["performance"] = perf_md.replace("](results/", "](results/")
 
-    # ---- model selection confirmed by measurements
-    llama, qwen = by_name.get("llama3.2:3b"), by_name.get("qwen3.5:4b")
+    # ---- model selection checked against the measurements
+    llama, qwen = by_name.get("llama3.2:3b"), by_name.get("qwen2.5:3b")
+    passed_count = sum(r["result"] == "PASS" for r in scenarios)
     if llama and qwen:
-        faster = "faster" if (llama["generation_tokens_per_second"] or 0) >= (qwen["generation_tokens_per_second"] or 0) else "slower"
-        blocks["selection_confirmed"] = (
-            f"**Measured on my MacBook:** `llama3.2:3b` generated **{llama['generation_tokens_per_second']} tokens/s** "
-            f"using {llama['memory_loaded_gb']} GB of memory, while `qwen3.5:4b` generated "
-            f"**{qwen['generation_tokens_per_second']} tokens/s** using {qwen['memory_loaded_gb']} GB. "
-            f"The default model was {faster} and lighter, which "
-            f"{'confirms' if faster == 'faster' else 'only partly supports'} the choice (details in section 6).")
+        ls, qs = llama["generation_tokens_per_second"] or 0, qwen["generation_tokens_per_second"] or 0
+        lm, qm = llama["memory_loaded_gb"] or 0, qwen["memory_loaded_gb"] or 0
+        close = abs(ls - qs) / max(ls, qs, 1e-9) < 0.05
+        speed = ("practically the same generation speed" if close else
+                 f"different speeds (`{'llama3.2:3b' if ls > qs else 'qwen2.5:3b'}` was faster)")
+        text = (f"**Measured on my MacBook:** `llama3.2:3b` generated **{ls} tokens/s** and used {lm} GB of memory once "
+                f"loaded; `qwen2.5:3b` generated **{qs} tokens/s** and used {qm} GB. They ran at {speed}")
+        if qm < lm - 0.3:
+            text += (f", and Qwen 2.5 3B needed {round(lm - qm, 1)} GB less memory, most likely because it keeps a "
+                     f"smaller context cache per token (it uses fewer key/value attention heads). ")
+        else:
+            text += ". "
+        text += (f"I kept Llama 3.2 3B as the default because the full scenario suite was run with it "
+                 f"({passed_count} of {len(scenarios)} passed), it has a 128K context window (Qwen 2.5 3B: 32K) and a "
+                 f"clearer licence at this size. On a machine short of RAM, `DEFAULT_MODEL=qwen2.5:3b` switches to the "
+                 f"lighter option without any code change.")
+        blocks["selection_confirmed"] = text
     elif llama:
         blocks["selection_confirmed"] = (f"**Measured on my MacBook:** `llama3.2:3b` generated "
                                          f"**{llama['generation_tokens_per_second']} tokens/s** using "
@@ -101,18 +120,26 @@ def build(bench, scen, pytest_lines) -> dict:
 
     # ---- improvement suggestion, based on the numbers
     main = llama or (models[0] if models else None)
+    parts = []
     if main and main.get("cold_load_time_s") and main.get("warm_time_to_first_token_s"):
-        blocks["performance_improvement"] = (
-            f"The biggest delay is loading the model: the first request after a restart took "
-            f"{main['cold_load_time_s']} s just to load `{main['model']}`, while a warm request showed its first token "
-            f"after {main['warm_time_to_first_token_s']} s. Keeping the model loaded (preload it when the app starts "
-            f"and set a long `keep_alive`, e.g. `OLLAMA_KEEP_ALIVE=1h`) removes that wait for users. For generation "
-            f"speed itself, enabling Ollama's flash attention with a quantized context cache "
-            f"(`OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`) and using a smaller `num_ctx` reduce memory "
-            f"use and help most on long conversations.")
+        parts.append(
+            f"**1. Keep the model loaded.** The first request after a restart spent {main['cold_load_time_s']} s "
+            f"loading `{main['model']}`, while a warm request showed its first token after "
+            f"{main['warm_time_to_first_token_s']} s. Preloading the model when the app starts and setting a long "
+            f"`keep_alive` (e.g. `OLLAMA_KEEP_ALIVE=1h`) removes that wait for users.")
+    if main and main.get("memory_loaded_gb") and main.get("download_size_gb") and \
+            main["memory_loaded_gb"] > 1.8 * main["download_size_gb"]:
+        parts.append(
+            f"**2. Reduce memory use (most important on an 8 GB Mac).** `{main['model']}` is a "
+            f"{main['download_size_gb']} GB file but used {main['memory_loaded_gb']} GB once loaded. By default "
+            f"Ollama may reserve a context cache for several parallel requests, each with the full `num_ctx`. "
+            f"A single-user app only needs one, so `OLLAMA_NUM_PARALLEL=1`, plus flash attention with a "
+            f"quantized cache (`OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`), would free several GB "
+            f"and leave more memory for the rest of the system.")
     else:
-        blocks["performance_improvement"] = ("Keep the model loaded (long `keep_alive`, preload on start-up) to avoid "
-                                              "the cold-load delay; enable flash attention and a q8_0 context cache.")
+        parts.append("**2. Reduce memory use.** Enable flash attention with a quantized context cache "
+                     "(`OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`) and keep `num_ctx` no larger than needed.")
+    blocks["performance_improvement"] = "\n\n".join(parts)
 
     # ---- scenarios
     def scenario_table(ids):
@@ -135,12 +162,12 @@ def build(bench, scen, pytest_lines) -> dict:
         rows.append(f"| {p['id']} | {cell(p['question'])} | {cell(p['expected'])} | {cell(short(p['answer']))} | **{p['result']}** |")
     wrong = [p for p in probes if p["result"] == "INCORRECT"]
     if wrong:
-        intro = (f"{len(wrong)} of {len(probes)} probe questions were answered incorrectly by `{meta['model']}`. "
-                 "For example, asked *\"" + wrong[0]["question"] + "\"* (expected: " + wrong[0]["expected"] +
-                 "), it answered: *\"" + short(wrong[0]["answer"], 160) + "\"*. "
-                 "Small models see text as tokens rather than letters and digits, so counting characters, "
-                 "multi-digit arithmetic and comparing decimals are typical weak spots; questions about events after "
-                 "the training data invite confident invented answers.\n\n")
+        examples = "; ".join(f"*\"{short(p['question'], 90)}\"* → *\"{short(p['answer'], 60)}\"* (expected {p['expected']})"
+                             for p in wrong)
+        intro = (f"{len(wrong)} of {len(probes)} automatically checked probe questions were answered incorrectly by "
+                 f"`{meta['model']}`: {examples}. The model sees text as tokens (word pieces), not single letters or "
+                 "digits, which is why counting letters and comparing decimals like 9.11 and 9.9 are typical weak "
+                 "spots for small models. The answers were given confidently, with no sign of doubt.\n\n")
     else:
         intro = (f"All automatically checked probes were answered correctly by `{meta['model']}` in this run; "
                  "see the REVIEW rows and the system prompt experiments for weaker answers.\n\n")
@@ -178,10 +205,21 @@ def build(bench, scen, pytest_lines) -> dict:
                          f"{'gave' if t['has_example'] else 'did not clearly give'} an everyday example and "
                          f"{'ended' if t['ends_with_question'] else 'did not end'} with a check question.")
         if future:
-            status = ", ".join(f"{e['prompt_name']}: {'admitted it cannot know' if refuses(e) else 'gave an answer as fact'}"
-                               for e in future.values())
-            lines.append(f"- **Honesty (2034 World Cup, an event that has not happened):** {status}. "
-                         "The system prompt changes how willing the model is to say \"I don't know\".")
+            if all(refuses(e) for e in future.values()):
+                strict = future.get("strict")
+                teacher = future.get("teacher")
+                text = ("- **Honesty (2034 World Cup, an event that has not happened):** with every prompt the model "
+                        "said it cannot know, so this model did not need the strict prompt to avoid inventing a winner.")
+                if strict:
+                    text += (f" The strict prompt changed the *form* of the answer: it replied \"{short(strict['answer'], 60)}\" "
+                             f"({strict['words']} words), exactly the fixed phrase it was given")
+                    text += (f", while the teacher prompt wrapped the same refusal in {teacher['words']} words." if teacher else ".")
+                lines.append(text)
+            else:
+                status = ", ".join(f"{e['prompt_name']}: {'admitted it cannot know' if refuses(e) else 'gave an answer as fact'}"
+                                   for e in future.values())
+                lines.append(f"- **Honesty (2034 World Cup, an event that has not happened):** {status}. "
+                             "The system prompt changed how willing the model was to say \"I don't know\".")
         lines.append("- **Why:** the system prompt is sent as the first message of every request, so it frames how the "
                      "model continues the conversation. Small models follow simple, concrete instructions (length, "
                      "format, a fixed refusal phrase) better than abstract ones.")
@@ -218,8 +256,11 @@ def build(bench, scen, pytest_lines) -> dict:
         problems.append(f"- **{p['id']} incorrect answer:** \"{short(p['question'], 90)}\" → \"{short(p['answer'], 120)}\" "
                         f"(expected {p['expected']}). A limitation of the small model, not of the app.")
     if note:
-        problems.append(f"- **Token estimate:** {note} The window therefore keeps a safety margin; an exact tokenizer "
-                        "would use the context more precisely.")
+        over = "over-counts" if "+" in note else "under-counts"
+        effect = ("so the app trims history slightly earlier than necessary, which is the safe side"
+                  if over == "over-counts" else "so the 64-token safety margin matters")
+        problems.append(f"- **Token estimate:** {note} The characters ÷ 4 rule {over} for this text, {effect}; "
+                        "an exact tokenizer would use the context window more fully.")
     problems.append("- Answers depend on the model and can vary between runs at temperatures above 0.")
     blocks["problems"] = "\n".join(problems)
     return blocks
