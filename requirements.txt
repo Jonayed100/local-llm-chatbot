@@ -1,0 +1,9 @@
+# Web server
+starlette>=0.37
+uvicorn>=0.29
+# HTTP client for the local Ollama API
+requests>=2.31
+# Memory usage monitoring
+psutil>=5.9
+# Tests
+pytest>=8.0

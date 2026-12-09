@@ -1,0 +1,55 @@
+{
+  // One-click commands: Terminal > Run Task... (output is also saved in .logs/)
+  "version": "2.0.0",
+  "options": { "env": { "PYTHONUNBUFFERED": "1" } },
+  "tasks": [
+    {
+      "label": "0. Run everything (setup, tests, benchmark, scenarios)",
+      "type": "shell",
+      "command": "bash scripts/run_all.sh",
+      "problemMatcher": []
+    },
+    {
+      "label": "1. Setup: create .venv and install requirements",
+      "type": "shell",
+      "command": "mkdir -p .logs && { python3 --version && python3 -m venv .venv && .venv/bin/python -m pip install --upgrade pip && .venv/bin/python -m pip install -r requirements.txt; echo \"EXIT CODE: $?\"; } 2>&1 | tee .logs/setup.log",
+      "problemMatcher": []
+    },
+    {
+      "label": "2. Check Ollama, installed models and hardware",
+      "type": "shell",
+      "command": "mkdir -p .logs && { echo '--- ollama'; ollama --version; ollama list; echo '--- api'; curl -s http://127.0.0.1:11434/api/version; echo; echo '--- hardware'; sysctl -n hw.model machdep.cpu.brand_string hw.memsize hw.physicalcpu; sw_vers -productVersion; } 2>&1 | tee .logs/ollama.log",
+      "problemMatcher": []
+    },
+    {
+      "label": "3. Download models (llama3.2:3b and qwen3.5:4b)",
+      "type": "shell",
+      "command": "mkdir -p .logs && { ollama pull llama3.2:3b && ollama pull qwen3.5:4b; echo \"EXIT CODE: $?\"; ollama list; } 2>&1 | tee .logs/pull.log",
+      "problemMatcher": []
+    },
+    {
+      "label": "4. Run automated tests",
+      "type": "shell",
+      "command": "mkdir -p .logs && .venv/bin/python -m pytest -v -p no:cacheprovider 2>&1 | tee .logs/tests.log",
+      "problemMatcher": []
+    },
+    {
+      "label": "5. Start the chatbot (http://127.0.0.1:8000)",
+      "type": "shell",
+      "command": ".venv/bin/python -m app",
+      "problemMatcher": []
+    },
+    {
+      "label": "6. Benchmark models (performance results)",
+      "type": "shell",
+      "command": "mkdir -p .logs && .venv/bin/python scripts/benchmark.py 2>&1 | tee .logs/benchmark.log",
+      "problemMatcher": []
+    },
+    {
+      "label": "7. Run test scenarios with the real model",
+      "type": "shell",
+      "command": "mkdir -p .logs && .venv/bin/python scripts/run_scenarios.py 2>&1 | tee .logs/scenarios.log",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local LLM Chat</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <!-- ============ Sidebar: conversations, settings, monitoring ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-name">Local LLM Chat</span>
+      <span class="health" id="health" title="Ollama status">
+        <span class="dot" id="health-dot"></span><span id="health-text">Checking…</span>
+      </span>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="new-chat">+ New chat</button>
+
+    <div class="section-label">Conversations</div>
+    <ul class="conversation-list" id="conversation-list"></ul>
+
+    <details class="panel" open>
+      <summary>Model &amp; generation</summary>
+      <label class="field">
+        <span>Model</span>
+        <select id="model-select"></select>
+      </label>
+      <label class="field range">
+        <span>Temperature <output id="temperature-value"></output></span>
+        <input type="range" id="temperature" min="0" max="2" step="0.1">
+      </label>
+      <label class="field range">
+        <span>Top-p <output id="top_p-value"></output></span>
+        <input type="range" id="top_p" min="0.05" max="1" step="0.05">
+      </label>
+      <label class="field">
+        <span>Max answer length (tokens)</span>
+        <input type="number" id="max_tokens" min="16" max="4096" step="16">
+      </label>
+      <label class="field">
+        <span>Context window (tokens)</span>
+        <select id="num_ctx">
+          <option value="2048">2,048</option>
+          <option value="4096">4,096</option>
+          <option value="8192">8,192</option>
+          <option value="16384">16,384</option>
+        </select>
+      </label>
+      <label class="field checkbox">
+        <input type="checkbox" id="think">
+        <span>Reasoning mode (only for models that support it)</span>
+      </label>
+      <div class="hint" id="settings-status"></div>
+    </details>
+
+    <details class="panel">
+      <summary>System prompt</summary>
+      <label class="field">
+        <span>Preset</span>
+        <select id="preset-select"></select>
+      </label>
+      <textarea id="system-prompt" rows="6" placeholder="Instructions that tell the model how to behave"></textarea>
+      <button class="btn btn-small" id="apply-prompt">Apply to this chat</button>
+      <div class="hint" id="prompt-status"></div>
+    </details>
+
+    <div class="panel monitor">
+      <div class="monitor-title">Memory usage</div>
+      <div class="bar"><div class="bar-fill" id="ram-bar"></div></div>
+      <div class="monitor-line" id="ram-text">–</div>
+      <div class="monitor-line" id="model-mem-text">–</div>
+      <div class="monitor-line" id="app-mem-text">–</div>
+    </div>
+  </aside>
+
+  <!-- ============ Main chat area ============ -->
+  <main class="chat">
+    <header class="chat-header">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Show sidebar">☰</button>
+      <div class="chat-title">
+        <h1 id="chat-title">New chat</h1>
+        <span class="badge" id="model-badge"></span>
+      </div>
+      <button class="btn btn-ghost" id="clear-chat" title="Remove all messages from this conversation">Clear chat</button>
+    </header>
+
+    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <div class="notice hidden" id="notice">
+      <span id="notice-text"></span>
+      <button class="icon-btn" id="notice-close" aria-label="Dismiss">×</button>
+    </div>
+
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" placeholder="Type a message…  (Enter to send, Shift+Enter for a new line)"></textarea>
+      <div class="composer-row">
+        <span class="hint" id="token-counter"></span>
+        <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+      </div>
+    </form>
+  </main>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

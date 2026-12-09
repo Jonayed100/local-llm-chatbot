@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Saved conversations (personal data) and run logs
+data/
+.logs/
+
+# OS
+.DS_Store
